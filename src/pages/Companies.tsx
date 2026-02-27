@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ArrowUpDown, TrendingUp, ChevronLeft, ChevronRight, BookmarkPlus, Check, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,7 @@ const Companies = () => {
   const [justSaved, setJustSaved] = useState(false);
 
   const filtered = useMemo(() => {
-    let result = companies.filter((c) => {
+    const result = companies.filter((c) => {
       const q = search.toLowerCase();
       const matchSearch =
         !q ||
@@ -70,7 +70,7 @@ const Companies = () => {
   const paginated = filtered.slice((currentPage - 1) * ROWS_PER_PAGE, currentPage * ROWS_PER_PAGE);
 
   // Reset page when filters change
-  useMemo(() => setPage(1), [search, sectorFilter, stageFilter, countryFilter]);
+  useEffect(() => setPage(1), [search, sectorFilter, stageFilter, countryFilter]);
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortAsc(!sortAsc);

@@ -1,14 +1,81 @@
-import { Bookmark, Search, Clock, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Play, Search, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const savedSearches = [
-  { id: 1, query: "AI/ML companies, Series A, score > 80", results: 3, lastRun: "10 min ago" },
-  { id: 2, query: "Climate Tech, Europe, raised > $5M", results: 2, lastRun: "1 hour ago" },
-  { id: 3, query: "FinTech, seed stage, US/UK", results: 2, lastRun: "3 hours ago" },
-  { id: 4, query: "Developer Tools, pre-seed, score > 60", results: 2, lastRun: "1 day ago" },
-  { id: 5, query: "HealthTech, raised > $10M", results: 2, lastRun: "2 days ago" },
-];
+type SavedSearch = {
+  id: number;
+  name: string;
+  query: string;
+  sector: string;
+  stage: string;
+  country: string;
+  resultCount?: number;
+  savedAt: string;
+};
+
+const SAVED_KEY = "vc-saved-searches";
+
+function safeReadSavedSearches(): SavedSearch[] {
+  try {
+    const raw = localStorage.getItem(SAVED_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed as SavedSearch[];
+  } catch {
+    return [];
+  }
+}
+
+function safeWriteSavedSearches(next: SavedSearch[]) {
+  localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+}
 
 const SavedSearches = () => {
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState<SavedSearch[]>([]);
+
+  useEffect(() => {
+    setSaved(safeReadSavedSearches());
+  }, []);
+
+  const sorted = useMemo(() => {
+    return [...saved].sort((a, b) => {
+      const ta = Date.parse(a.savedAt || "");
+      const tb = Date.parse(b.savedAt || "");
+      if (!Number.isFinite(ta) || !Number.isFinite(tb)) return 0;
+      return tb - ta;
+    });
+  }, [saved]);
+
+  const deleteSaved = (id: number) => {
+    setSaved((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      safeWriteSavedSearches(next);
+      return next;
+    });
+  };
+
+  const Chip = ({
+    label,
+    value,
+    className,
+  }: {
+    label: string;
+    value: string;
+    className: string;
+  }) => {
+    if (!value || value === "all") return null;
+    return (
+      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs border ${className}`}>
+        <span className="font-mono text-[10px] uppercase tracking-widest opacity-70">{label}</span>
+        <span className="truncate max-w-[180px]">{value}</span>
+      </span>
+    );
+  };
+
   return (
     <div className="p-6 animate-fade-in">
       <div className="mb-6">
@@ -16,37 +83,80 @@ const SavedSearches = () => {
         <p className="text-sm text-muted-foreground">Your saved filters and search queries</p>
       </div>
 
-      <div className="grid gap-3">
-        {savedSearches.map((s) => (
-          <div
-            key={s.id}
-            className="flex items-center justify-between p-4 bg-card border border-border rounded-lg hover:border-primary/30 transition-colors group"
-          >
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center shrink-0">
-                <Search className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">{s.query}</p>
-                <div className="flex items-center gap-3 text-xs text-muted-foreground mt-0.5">
-                  <span className="font-mono">{s.results} results</span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {s.lastRun}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 ml-3">
-              <button className="p-2 rounded-md hover:bg-secondary text-muted-foreground hover:text-primary transition-colors">
-                <Bookmark className="w-4 h-4" />
-              </button>
-              <button className="p-2 rounded-md hover:bg-secondary text-muted-foreground hover:text-destructive transition-colors">
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+      {sorted.length === 0 ? (
+        <div className="rounded-lg border border-border bg-card p-10 text-center">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-secondary mb-3">
+            <Search className="w-5 h-5 text-muted-foreground" />
           </div>
-        ))}
-      </div>
+          <div className="text-sm text-muted-foreground">No saved searches yet.</div>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {sorted.map((s) => (
+            <Card key={s.id} className="hover:border-primary/30 transition-colors">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <CardTitle className="text-base truncate">{s.name || "Saved search"}</CardTitle>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      Saved {s.savedAt ? new Date(s.savedAt).toLocaleString() : "—"}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      onClick={() => navigate("/companies")}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      <Play className="w-4 h-4" />
+                      Run
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => deleteSaved(s.id)}
+                      className="text-muted-foreground hover:text-destructive hover:bg-secondary"
+                      aria-label="Delete saved search"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex flex-wrap gap-2">
+                  <Chip
+                    label="Query"
+                    value={s.query}
+                    className="bg-secondary/40 border-border text-secondary-foreground"
+                  />
+                  <Chip
+                    label="Sector"
+                    value={s.sector}
+                    className="bg-accent/10 border-accent/30 text-accent-foreground"
+                  />
+                  <Chip
+                    label="Stage"
+                    value={s.stage}
+                    className="bg-primary/10 border-primary/30 text-primary"
+                  />
+                  <Chip
+                    label="Country"
+                    value={s.country}
+                    className="bg-warning/10 border-warning/30 text-warning"
+                  />
+                </div>
+
+                {typeof s.resultCount === "number" ? (
+                  <div className="text-xs text-muted-foreground font-mono">
+                    {s.resultCount} results when saved
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
