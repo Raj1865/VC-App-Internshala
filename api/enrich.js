@@ -51,7 +51,7 @@ Return ONLY raw JSON, no markdown fences, no explanation:
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-specdec",
+        model: "llama-3.3-70b-versatile",
         max_tokens: 1200,
         temperature: 0.2,
         messages: [
