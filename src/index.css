@@ -50,9 +50,15 @@
     --success-foreground: 220 40% 4%;
     --warning: 38 92% 50%;
     --warning-foreground: 220 40% 4%;
-    --score-high: 145 65% 42%;
-    --score-mid: 38 92% 50%;
+    --score-elite: 150 100% 50%;
+    --score-high: 51 100% 50%;
+    --score-mid: 33 100% 50%;
     --score-low: 0 72% 51%;
+
+    --stage-preseed: 270 60% 60%;
+    --stage-seed: 210 100% 56%;
+    --stage-a: 180 80% 50%;
+    --stage-b: 145 65% 42%;
     --glow-primary: 0 0 20px hsl(210 100% 56% / 0.15);
     --glow-accent: 0 0 20px hsl(170 80% 45% / 0.15);
   }
