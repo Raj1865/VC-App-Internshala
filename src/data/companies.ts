@@ -217,22 +217,35 @@ export const formatRaised = (amount: number): string => {
 };
 
 export const getScoreColor = (score: number): string => {
-  if (score >= 80) return "text-success";
-  if (score >= 60) return "text-warning";
-  return "text-destructive";
+  if (score >= 90) return "text-score-elite";
+  if (score >= 80) return "text-score-high";
+  if (score >= 70) return "text-score-mid";
+  return "text-score-low";
+};
+
+export const getScoreBg = (score: number): string => {
+  if (score >= 90) return "bg-score-elite/15 border-score-elite/30";
+  if (score >= 80) return "bg-score-high/15 border-score-high/30";
+  if (score >= 70) return "bg-score-mid/15 border-score-mid/30";
+  return "bg-score-low/15 border-score-low/30";
 };
 
 export const getScoreBorderColor = (score: number): string => {
-  if (score >= 80) return "border-success";
-  if (score >= 60) return "border-warning";
-  return "border-destructive";
+  if (score >= 90) return "border-score-elite";
+  if (score >= 80) return "border-score-high";
+  if (score >= 70) return "border-score-mid";
+  return "border-score-low";
 };
 
 export const getStageBg = (stage: Company["stage"]): string => {
   switch (stage) {
-    case "Pre-Seed": return "bg-muted text-muted-foreground";
-    case "Seed": return "bg-primary/15 text-primary";
-    case "Series A": return "bg-accent/15 text-accent";
-    case "Series B": return "bg-success/15 text-success";
+    case "Pre-Seed": return "bg-stage-preseed/15 text-stage-preseed border border-stage-preseed/30";
+    case "Seed": return "bg-stage-seed/15 text-stage-seed border border-stage-seed/30";
+    case "Series A": return "bg-stage-a/15 text-stage-a border border-stage-a/30";
+    case "Series B": return "bg-stage-b/15 text-stage-b border border-stage-b/30";
   }
 };
+
+export const allCountries = [...new Set(companies.map((c) => c.country))].sort();
+export const allSectors: Company["sector"][] = ["AI/ML", "FinTech", "Climate Tech", "Developer Tools", "HealthTech"];
+export const allStages: Company["stage"][] = ["Pre-Seed", "Seed", "Series A", "Series B"];

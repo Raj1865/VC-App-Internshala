@@ -59,6 +59,18 @@ export default {
           DEFAULT: "hsl(var(--warning))",
           foreground: "hsl(var(--warning-foreground))",
         },
+        score: {
+          elite: "hsl(var(--score-elite))",
+          high: "hsl(var(--score-high))",
+          mid: "hsl(var(--score-mid))",
+          low: "hsl(var(--score-low))",
+        },
+        stage: {
+          preseed: "hsl(var(--stage-preseed))",
+          seed: "hsl(var(--stage-seed))",
+          a: "hsl(var(--stage-a))",
+          b: "hsl(var(--stage-b))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
